@@ -81,9 +81,10 @@ button:focus-visible { outline: 2px solid var(--foreground); outline-offset: 2px
 .tick input:focus-visible + .box { outline: 2px solid var(--foreground); outline-offset: 2px; }
 .dash { color: var(--muted-foreground); }
 
-/* A line between tick boxes links the two halves of a superset. */
-.p1 .tick::after, .p2 .tick::after { content: ""; position: absolute; left: 24.5px; width: 1px; background: var(--input); }
+/* A line between tick boxes links the rows of a superset or giant set. */
+.p1 .tick::after, .pm .tick::after, .p2 .tick::after { content: ""; position: absolute; left: 24.5px; width: 1px; background: var(--input); }
 .p1 .tick::after { top: 50%; bottom: -1px; }
+.pm .tick::after { top: 0; bottom: -1px; }
 .p2 .tick::after { top: 0; bottom: 50%; }
 
 .info { flex: 1; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto 14px; gap: 10px; align-items: center; padding: 9px 14px 9px 0; }
@@ -147,16 +148,27 @@ const counted = sec => sec.rows.filter(r => !r.skip);
 const tally = rows => { const t = sessionTicks(); return [rows.filter(r => t[r.key]).length, rows.length]; };
 const saveTicks = () => store.set("hrs-ticks4", ticks);
 
-function rowHtml(r, id) {
+function pairClass(rows, i) {
+  const p = rows[i].pair;
+  if (!p) return "";
+  const grp = s => s.replace(/\d+$/, "");
+  const g = grp(p);
+  const prev = i > 0 && rows[i - 1].pair && grp(rows[i - 1].pair) === g;
+  const next = i + 1 < rows.length && rows[i + 1].pair && grp(rows[i + 1].pair) === g;
+  return prev && next ? " pm" : next ? " p1" : prev ? " p2" : "";
+}
+
+function rowHtml(r, id, link) {
   const done = !r.skip && !!sessionTicks()[r.key];
-  const link = r.pair ? (r.pair.endsWith("1") ? " p1" : " p2") : "";
   const tick = r.skip
     ? `<span class="tick" aria-hidden="true"><span class="dash">–</span></span>`
     : `<label class="tick"><input type="checkbox" data-tick="${id}"${done ? " checked" : ""}><span class="box" aria-hidden="true"></span><span class="sr">Done: ${esc(r.name)}</span></label>`;
-  return `<div class="item${link}${r.skip ? " skip" : ""}" data-item="${id}"><div class="row${done ? " done" : ""}">${tick}` +
-    `<button class="info" type="button" data-open="${id}" aria-expanded="false">` +
-    `<span class="txt"><span class="name">${r.pair ? `<span class="chip">${esc(r.pair)}</span>` : ""}${esc(r.name)}</span>${r.cue ? `<span class="note">${esc(r.cue)}</span>` : ""}</span>` +
-    `<span class="dose"><b>${esc(r.amount)}</b>${r.unit ? `<small>${esc(r.unit)}</small>` : ""}</span>${chevron}<span class="sr">Show demo</span></button></div></div>`;
+  const body = `<span class="txt"><span class="name">${r.pair ? `<span class="chip">${esc(r.pair)}</span>` : ""}${esc(r.name)}</span>${r.cue ? `<span class="note">${esc(r.cue)}</span>` : ""}</span>` +
+    `<span class="dose"><b>${esc(r.amount)}</b>${r.unit ? `<small>${esc(r.unit)}</small>` : ""}</span>`;
+  const info = r.demo
+    ? `<button class="info" type="button" data-open="${id}" aria-expanded="false">${body}${chevron}<span class="sr">Show demo</span></button>`
+    : `<div class="info">${body}</div>`;
+  return `<div class="item${link}${r.skip ? " skip" : ""}" data-item="${id}"><div class="row${done ? " done" : ""}">${tick}${info}</div></div>`;
 }
 
 const rowAt = id => { const [s, r] = id.split(":").map(Number); return session().sections[s].rows[r]; };
@@ -182,7 +194,7 @@ function renderSession() {
   openKey = null;
   $("list").innerHTML = session().sections.map((sec, s) =>
     `<section class="pane"><div class="pane-h"><span>${esc(sec.name)}</span><span class="count" data-count="${s}"></span></div>` +
-    sec.rows.map((r, i) => rowHtml(r, `${s}:${i}`)).join("") + `</section>`).join("");
+    sec.rows.map((r, i) => rowHtml(r, `${s}:${i}`, pairClass(sec.rows, i))).join("") + `</section>`).join("");
   disarmClear();
   refreshProgress();
   store.set("hrs-tab4", session().name);

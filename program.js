@@ -81,16 +81,19 @@
             key: seen[name] > 1 ? `${name}#${seen[name]}` : name, name,
             amount: sets ? `${dash(sets)}\u00d7${work}` : work,
             unit: text(r.unit, where, "unit"), cue: text(r.cue, where, "cue"), demo,
-            // "A", "a", or "A1"/"A2" as shown on the page all mean superset A.
-            pair: text(r.superset, where, "superset").toUpperCase().replace(/^([A-Z]+)[12]$/, "$1"), skip,
+            // "A", "a", or "A1"/"A2"/"A3" as shown on the page all mean superset A.
+            pair: text(r.superset, where, "superset").toUpperCase().replace(/^([A-Z]+)\d+$/, "$1"), skip,
           });
         });
-        // A superset letter must sit on exactly two adjacent rows: they become X1 and X2.
+        // A superset letter must sit on two or more adjacent rows: they become X1, X2, X3...
         const letters = {};
         rows.forEach((r, i) => { if (r.pair) (letters[r.pair] = letters[r.pair] || []).push(i); });
         for (const [L, idx] of Object.entries(letters)) {
-          if (idx.length === 2 && idx[1] === idx[0] + 1) { rows[idx[0]].pair = L + "1"; rows[idx[1]].pair = L + "2"; continue; }
-          warnings.push(`${sName} \u203a ${secName}: superset "${L}" must be on exactly two rows next to each other`);
+          if (idx.length >= 2 && idx.every((v, k) => k === 0 || v === idx[k - 1] + 1)) {
+            idx.forEach((rowIdx, k) => { rows[rowIdx].pair = L + (k + 1); });
+            continue;
+          }
+          warnings.push(`${sName} \u203a ${secName}: superset "${L}" must be on two or more rows next to each other`);
           idx.forEach(i => { rows[i].pair = ""; });
         }
         session.sections.push({ name: secName, rows });

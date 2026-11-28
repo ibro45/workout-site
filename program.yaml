@@ -2,8 +2,8 @@
 # Everything in this file is public.
 #
 # Each exercise:  name (required), reps or time (one required), sets, unit,
-#                 cue, demo (file in demos/), superset (a letter on two rows next
-#                 to each other), skip (true = dimmed, not counted).
+#                 cue, demo (file in demos/), superset (a letter on two or more
+#                 rows next to each other), skip (true = dimmed, not counted).
 # Type plain hyphens: "3-4" shows as "3–4".
 
 title: Workout App
@@ -126,13 +126,13 @@ sessions:
         sets: 2
         time: 60 s
         unit: per side
-        demo: ly-suitcase.mp4
-      - name: Band tibialis raise
-        sets: 2
-        reps: 15-20
-        cue: Seated, knees bent
         superset: A
-        demo: tib-band.mp4
+        demo: ly-suitcase.mp4
+      - name: Wall tibialis raise
+        sets: 2-3
+        reps: 15-20
+        cue: Back against wall, feet out; slight knee bend if nerve pulls
+        superset: A
       - name: Calf raise
         sets: 3
         reps: 10-15
@@ -164,7 +164,7 @@ sessions:
         demo: towel-pull-up.mp4
       - name: 1-arm DB row
         sets: 3
-        reps: 5-8
+        reps: 8-12
         unit: per side
         cue: Straps
         demo: ly-row.mp4
@@ -205,12 +205,11 @@ sessions:
         reps: 10-15
         cue: Top half of the range at first, soft knees, stop at a straight line
         demo: ly-back-ext.mp4
-      - name: Weighted hip flexion
-        sets: 3
-        reps: 8-12
-        unit: per leg
-        cue: EZ Boot, knee bent
-        demo: ly-hip-flexion.mp4
+      - name: Single-leg plank
+        sets: 2-3
+        time: 20-30 s
+        unit: per side
+        cue: Push floor away, ribs down, lift foot a few inches
       - name: Copenhagen plank
         sets: 2
         time: 20-30 s
