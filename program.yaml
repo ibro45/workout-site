@@ -38,7 +38,7 @@ shared:
     reps: 10
     unit: each way
     cue: Band above knees
-    demo: ly-band-walk.mp4
+    demo: band-walk.mp4
   Lying nerve glide:
     sets: 2
     reps: 10-15
