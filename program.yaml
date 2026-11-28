@@ -133,6 +133,7 @@ sessions:
         reps: 15-20
         cue: Back against wall, feet out; slight knee bend if nerve pulls
         superset: A
+        demo: wall-tib-raise.jpg
       - name: Calf raise
         sets: 3
         reps: 10-15
@@ -210,6 +211,7 @@ sessions:
         time: 20-30 s
         unit: per side
         cue: Push floor away, ribs down, lift foot a few inches
+        demo: single-leg-plank.jpg
       - name: Copenhagen plank
         sets: 2
         time: 20-30 s
